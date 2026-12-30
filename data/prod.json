@@ -1,0 +1,21 @@
+{
+  "env": "prod",
+  "schoolName": "Production Canary School",
+  "accounts": {
+    "admin": {
+      "email": "prod-canary-admin@securly.example.com",
+      "passwordEnv": "FLEX_PROD_ADMIN_PASSWORD",
+      "expectedHeading": "Today's Activities"
+    },
+    "teacher": {
+      "email": "prod-canary-teacher@securly.example.com",
+      "passwordEnv": "FLEX_PROD_TEACHER_PASSWORD",
+      "expectedHeading": "My Schedule"
+    },
+    "student": {
+      "email": "prod-canary-student@securly.example.com",
+      "passwordEnv": "FLEX_PROD_STUDENT_PASSWORD",
+      "expectedHeading": "My schedule"
+    }
+  }
+}

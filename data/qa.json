@@ -1,0 +1,21 @@
+{
+  "env": "qa",
+  "schoolName": "QA Demo High School",
+  "accounts": {
+    "admin": {
+      "email": "qa-admin@securly.example.com",
+      "passwordEnv": "FLEX_QA_ADMIN_PASSWORD",
+      "expectedHeading": "Today's Activities"
+    },
+    "teacher": {
+      "email": "qa-teacher@securly.example.com",
+      "passwordEnv": "FLEX_QA_TEACHER_PASSWORD",
+      "expectedHeading": "My Schedule"
+    },
+    "student": {
+      "email": "qa-student@securly.example.com",
+      "passwordEnv": "FLEX_QA_STUDENT_PASSWORD",
+      "expectedHeading": "My schedule"
+    }
+  }
+}

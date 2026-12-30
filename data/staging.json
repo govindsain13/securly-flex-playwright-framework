@@ -1,0 +1,21 @@
+{
+  "env": "staging",
+  "schoolName": "Staging Unified School District",
+  "accounts": {
+    "admin": {
+      "email": "staging-admin@securly.example.com",
+      "passwordEnv": "FLEX_STAGING_ADMIN_PASSWORD",
+      "expectedHeading": "Today's Activities"
+    },
+    "teacher": {
+      "email": "staging-teacher@securly.example.com",
+      "passwordEnv": "FLEX_STAGING_TEACHER_PASSWORD",
+      "expectedHeading": "My Schedule"
+    },
+    "student": {
+      "email": "staging-student@securly.example.com",
+      "passwordEnv": "FLEX_STAGING_STUDENT_PASSWORD",
+      "expectedHeading": "My schedule"
+    }
+  }
+}

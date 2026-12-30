@@ -1,0 +1,47 @@
+[
+  {
+    "caseId": "valid_admin_login",
+    "roleKey": "admin",
+    "overrideEmail": null,
+    "overridePassword": null,
+    "expectedStatus": 200,
+    "expectedSuccess": true,
+    "expectedError": null
+  },
+  {
+    "caseId": "valid_teacher_login",
+    "roleKey": "teacher",
+    "overrideEmail": null,
+    "overridePassword": null,
+    "expectedStatus": 200,
+    "expectedSuccess": true,
+    "expectedError": null
+  },
+  {
+    "caseId": "valid_student_login",
+    "roleKey": "student",
+    "overrideEmail": null,
+    "overridePassword": null,
+    "expectedStatus": 200,
+    "expectedSuccess": true,
+    "expectedError": null
+  },
+  {
+    "caseId": "wrong_password_rejected",
+    "roleKey": "teacher",
+    "overrideEmail": null,
+    "overridePassword": "WrongPassword999!",
+    "expectedStatus": 401,
+    "expectedSuccess": false,
+    "expectedError": "Invalid email or password."
+  },
+  {
+    "caseId": "unknown_email_rejected",
+    "roleKey": "student",
+    "overrideEmail": "nobody@unknown-district.edu",
+    "overridePassword": "FlexDemo@2026",
+    "expectedStatus": 401,
+    "expectedSuccess": false,
+    "expectedError": "Invalid email or password."
+  }
+]

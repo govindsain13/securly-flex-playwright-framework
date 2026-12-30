@@ -1,0 +1,119 @@
+name: Securly Flex Playwright Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * *" # Nightly cross-browser run at 02:00 UTC
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: "Target environment (prod | staging | qa | local)"
+        required: true
+        default: "prod"
+        type: choice
+        options:
+          - prod
+          - staging
+          - qa
+          - local
+      base_url:
+        description: "Optional BASE_URL override"
+        required: false
+        type: string
+      cross_browser:
+        description: "Run cross-browser matrix (chromium, firefox, webkit)"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  quality-gate:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Dependencies & Playwright Chromium
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install chromium --with-deps
+
+      - name: Run Pytest Quality Gate (HTML + Allure)
+        env:
+          FLEX_ENV: ${{ github.event.inputs.target_env || 'prod' }}
+          FLEX_BASE_URL: ${{ github.event.inputs.base_url || '' }}
+        run: |
+          mkdir -p artifacts/allure-results
+          if [ "$FLEX_ENV" = "prod" ]; then
+            pytest -n auto --browser=chromium --reruns 2 --reruns-delay 1 -m "smoke and readonly" --html=artifacts/report.html --self-contained-html --alluredir=artifacts/allure-results
+          else
+            pytest -n auto --browser=chromium --reruns 2 --reruns-delay 1 --html=artifacts/report.html --self-contained-html --alluredir=artifacts/allure-results
+          fi
+
+      - name: Generate Allure Report
+        if: always()
+        run: |
+          npx --yes allure-commandline generate artifacts/allure-results -o artifacts/allure-report --clean --single-file
+
+      - name: Upload HTML, Allure & Playwright Trace Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flex-quality-gate-reports
+          path: artifacts/
+          retention-days: 14
+
+  cross-browser-nightly:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.cross_browser == 'true')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Dependencies & Playwright (${{ matrix.browser }})
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install ${{ matrix.browser }} --with-deps
+
+      - name: Run Cross-Browser Suite (${{ matrix.browser }})
+        env:
+          FLEX_ENV: ${{ github.event.inputs.target_env || 'prod' }}
+          FLEX_BASE_URL: ${{ github.event.inputs.base_url || '' }}
+        run: |
+          mkdir -p artifacts/allure-results
+          if [ "$FLEX_ENV" = "prod" ]; then
+            pytest -n auto --browser=${{ matrix.browser }} --reruns 2 --reruns-delay 1 -m "smoke and readonly" --html=artifacts/report.html --self-contained-html --alluredir=artifacts/allure-results
+          else
+            pytest -n auto --browser=${{ matrix.browser }} --reruns 2 --reruns-delay 1 --html=artifacts/report.html --self-contained-html --alluredir=artifacts/allure-results
+          fi
+
+      - name: Generate Allure Report (${{ matrix.browser }})
+        if: always()
+        run: |
+          npx --yes allure-commandline generate artifacts/allure-results -o artifacts/allure-report --clean --single-file
+
+      - name: Upload Cross-Browser Artifacts (${{ matrix.browser }})
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flex-cross-browser-${{ matrix.browser }}-reports
+          path: artifacts/
+          retention-days: 14

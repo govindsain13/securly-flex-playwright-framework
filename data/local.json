@@ -1,0 +1,21 @@
+{
+  "env": "local",
+  "schoolName": "Flex 5 SF Demo",
+  "accounts": {
+    "admin": {
+      "email": "admin@flexdemo.edu",
+      "passwordEnv": "FLEX_ADMIN_PASSWORD",
+      "expectedHeading": "Today's Activities"
+    },
+    "teacher": {
+      "email": "pearl@ftm5.com",
+      "passwordEnv": "FLEX_TEACHER_PASSWORD",
+      "expectedHeading": "My Schedule"
+    },
+    "student": {
+      "email": "student105@ftm5.com",
+      "passwordEnv": "FLEX_STUDENT_PASSWORD",
+      "expectedHeading": "Catchall - Please Register!"
+    }
+  }
+}
